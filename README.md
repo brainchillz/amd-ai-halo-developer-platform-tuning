@@ -1,8 +1,8 @@
-# strix-halo-tuning
+# AMD AI Halo Developer Platform Tuning
 
-Kernel-parameter tuning for LLM inference on AMD Strix Halo (Ryzen AI MAX) nodes running llama.cpp.
+Kernel-parameter tuning for LLM inference on the new **AMD AI Halo developer platform** machines (Strix Halo / Ryzen AI MAX) running llama.cpp.
 
-This exists specifically to apply the normal Strix Halo kernel performance tuning to the new **AMD AI Halo developer platform** machines: the developer-platform image ships with a stock kernel command line (IOMMU on, default GTT sizing), unlike typical tuned Strix Halo installs, and this script brings those machines up to the same baseline.
+The developer-platform image ships with a stock kernel command line (IOMMU on, default GTT sizing), unlike typical tuned Strix Halo installs. This script applies the normal Strix Halo kernel performance tuning to bring those machines up to the same baseline.
 
 ## What it does
 
@@ -11,7 +11,7 @@ Out of the box, many distro images for Strix Halo machines leave two things on t
 1. **The IOMMU is enabled.** The iGPU reads model weights from system RAM (GTT), and with the IOMMU active every one of those accesses goes through DMA remapping. LLM inference is memory-bandwidth-bound, so this costs real tokens per second — especially prompt processing.
 2. **The default GTT window is too small.** On a 128 GB node the driver typically maps only ~96 GB of RAM for the GPU. Load a ~60 GB model, add KV cache, compute buffers, and a desktop session, and you can run out of GPU-visible memory. llama.cpp then silently reduces GPU offload and generation speed collapses (e.g. ~50 → ~30 t/s), or the server fails to load the model entirely.
 
-`tune-strix-halo-llm.sh` fixes both by adding kernel boot parameters:
+`tune-amd-ai-halo-llm.sh` fixes both by adding kernel boot parameters:
 
 ```
 amd_iommu=off
@@ -26,7 +26,7 @@ It supports both **systemd-boot** (patches `/etc/kernel/cmdline` and all loader 
 ## Usage
 
 ```sh
-sudo ./tune-strix-halo-llm.sh
+sudo ./tune-amd-ai-halo-llm.sh
 sudo reboot
 ```
 
